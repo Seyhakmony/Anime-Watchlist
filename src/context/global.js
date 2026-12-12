@@ -4,24 +4,26 @@ import React, {useContext, createContext, useReducer, useEffect} from "react";
 
 const GlobalContext = createContext();
 
-const baseUrl = "https://api.jikan.moe/v4"
+const baseUrl = "https://api.tenrai.org/v1"
 
 const reducer = (state, action) => {
     switch(action.type){
         case loadAnime:
-            return {...state, loading: true}
+            return {...state, loading: true, error: null}
         case GETPOP:
-            return {...state, popularAnime: action.payload, loading: false}
+            return {...state, popularAnime: action.payload, loading: false, error: null}
         case SEARCH:
-            return {...state, searchR: action.payload, loading: false}
+            return {...state, searchR: action.payload, loading: false, error: null}
         case GETUPC:
-            return {...state, upanime: action.payload, loading: false}
+            return {...state, upanime: action.payload, loading: false, error: null}
         case GETAIR:
-            return {...state, airanime: action.payload, loading: false}
+            return {...state, airanime: action.payload, loading: false, error: null}
+        case FETCH_ERROR:
+            return {...state, loading: false, error: action.payload}
 
         default:
             return state;
-        
+
     }
 };
 
@@ -30,6 +32,7 @@ const SEARCH = "SEARCH";
 const GETPOP = "GETPOP";
 const GETUPC = "GETUPC";
 const GETAIR = "GETAIR";
+const FETCH_ERROR = "FETCH_ERROR";
 
 
 export const GlobalContextProvider = ({children}) => {
@@ -42,6 +45,7 @@ export const GlobalContextProvider = ({children}) => {
         isSearch: false,
         searchR: [],
         loading: false,
+        error: null,
 
     }
 
@@ -71,26 +75,41 @@ export const GlobalContextProvider = ({children}) => {
 
     const upcomingA = async() => {
         dispatch({type: loadAnime})
-        const response = await fetch(`${baseUrl}/top/anime?filter=upcoming&sfw`);
-        const data = await response.json();
-        dispatch({type: GETUPC, payload: data.data})
+        try{
+            const response = await fetch(`${baseUrl}/top/anime?filter=upcoming&sfw`);
+            if(!response.ok) throw new Error(`Request failed with status ${response.status}`);
+            const data = await response.json();
+            dispatch({type: GETUPC, payload: data.data ?? []})
+        }catch(error){
+            dispatch({type: FETCH_ERROR, payload: 'Unable to load upcoming anime. Please try again.'})
+        }
     }
 
 
     const airA = async () => {
         dispatch({type: loadAnime})
-        const response = await fetch(`${baseUrl}/top/anime?filter=airing&sfw`);
-        const data = await response.json();
-        dispatch({type: GETAIR, payload: data.data})
+        try{
+            const response = await fetch(`${baseUrl}/top/anime?filter=airing&sfw`);
+            if(!response.ok) throw new Error(`Request failed with status ${response.status}`);
+            const data = await response.json();
+            dispatch({type: GETAIR, payload: data.data ?? []})
+        }catch(error){
+            dispatch({type: FETCH_ERROR, payload: 'Unable to load airing anime. Please try again.'})
+        }
     }
 
 
     //searching
     const searchingA = async(anime) => {
         dispatch({type: loadAnime})
-        const response = await fetch(`https://api.jikan.moe/v4/anime?q=${anime}&order_by=popularity&sfw&sort=asc&type=tv&type=tv`);
-        const data = await response.json();
-        dispatch({type: SEARCH, payload: data.data})
+        try{
+            const response = await fetch(`${baseUrl}/anime?q=${anime}&order_by=popularity&sfw&sort=asc&type=tv&type=tv`);
+            if(!response.ok) throw new Error(`Request failed with status ${response.status}`);
+            const data = await response.json();
+            dispatch({type: SEARCH, payload: data.data ?? []})
+        }catch(error){
+            dispatch({type: FETCH_ERROR, payload: 'Unable to search anime right now. Please try again.'})
+        }
     }
 
 
@@ -99,10 +118,14 @@ export const GlobalContextProvider = ({children}) => {
 
 const getPopular = async () => {
     dispatch({type: loadAnime})
-    const response = await fetch(`${baseUrl}/top/anime?filter=bypopularity`)
-    const data = await response.json()
-    // console.log(data.data)
-    dispatch({type: GETPOP, payload: data.data })
+    try{
+        const response = await fetch(`${baseUrl}/top/anime?filter=bypopularity`)
+        if(!response.ok) throw new Error(`Request failed with status ${response.status}`);
+        const data = await response.json()
+        dispatch({type: GETPOP, payload: data.data ?? [] })
+    }catch(error){
+        dispatch({type: FETCH_ERROR, payload: 'Unable to load popular anime. Please try again.'})
+    }
 }
 
 React.useEffect(() => {

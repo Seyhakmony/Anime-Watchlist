@@ -211,6 +211,12 @@ padding-right: 2px;
     font-size: 1rem;
     color: black;
 }
+.noResults, .statusMsg{
+    color: #fff;
+    font-size: 1.2rem;
+    text-align: center;
+    padding: 2rem 1rem;
+}
 .abutton button:hover{
     background-color: grey;
     border-radius: 10px;

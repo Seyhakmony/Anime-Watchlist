@@ -20,7 +20,7 @@ function AnimeInfo() {
 
     const animeinfo = async (anime) => {
         try {
-            const response = await fetch(`https://api.jikan.moe/v4/anime/${anime}`);
+            const response = await fetch(`https://api.tenrai.org/v1/anime/${anime}`);
             const data = await response.json();
             pickedAnime(data.data);
             // console.log(data.data);

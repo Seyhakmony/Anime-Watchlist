@@ -9,70 +9,35 @@ export const Add = () => {
   console.log = console.warn = console.error = console.info = function () {};   
 
 
-  const {popularAnime, isSearch, searchR, upanime, airanime} =  useGlobalContext();
-  
-  const tempC = () => {
-    if(!isSearch && render === 'popular'){
-      return popularAnime?.map((anime) => {
-        return <div className='animec'><Link to={`/anime/${anime.mal_id}`} key={anime.mal_id}>
-                  <img src={anime.images.jpg.large_image_url} alt="" />
-                  <figcaption className='fig'>{anime.title}</figcaption>
-              </Link>
-              </div>
-      })
-    }else{
-      return searchR?.map((anime) => {
-        return <div className='animec'><Link to={`/anime/${anime.mal_id}`} key={anime.mal_id}>
-                  <img src={anime.images.jpg.large_image_url} alt="" />
-                  <figcaption className='fig'>{anime.title}</figcaption>
-              </Link>
-              </div>
-      })
+  const {popularAnime, isSearch, searchR, upanime, airanime, loading, error} =  useGlobalContext();
+
+  const renderAnimeList = (list) => {
+    if(!list || list.length === 0){
+      return <p className='noResults'>No anime found.</p>
     }
+    return list.map((anime) => {
+      return <div className='animec' key={anime.mal_id}><Link to={`/anime/${anime.mal_id}`}>
+                <img src={anime.images.jpg.large_image_url} alt="" />
+                <figcaption className='fig'>{anime.title}</figcaption>
+            </Link>
+            </div>
+    })
+  }
+
+  const tempC = () => {
+    return renderAnimeList(!isSearch && render === 'popular' ? popularAnime : searchR);
   }
 
 
   const airanimef = () => {
-    if(!isSearch && render === 'airing'){
-      return airanime?.map((anime) => {
-        return <div className='animec'><Link to={`/anime/${anime.mal_id}`} key={anime.mal_id}>
-                  <img src={anime.images.jpg.large_image_url} alt="" />
-                    <figcaption className='fig'>{anime.title}</figcaption>
-              </Link>
-              </div>
-      })
-    }else{
-      return searchR?.map((anime) => {
-        return <div className='animec'><Link to={`/anime/${anime.mal_id}`} key={anime.mal_id}>
-                  <img src={anime.images.jpg.large_image_url} alt="" />
-                  <figcaption className='fig'>{anime.title}</figcaption>
-              </Link>
-              </div>
-      })
-    }
+    return renderAnimeList(!isSearch && render === 'airing' ? airanime : searchR);
   }
-  
+
 
   const upcoming = () => {
-    if(!isSearch && render === 'upcoming'){
-      return upanime?.map((anime) => {
-        return <div className='animec'><Link to={`/anime/${anime.mal_id}`} key={anime.mal_id}>
-                  <img src={anime.images.jpg.large_image_url} alt="" />
-                  <figcaption className='fig'>{anime.title}</figcaption>
-              </Link>
-              </div>
-      })
-    }else{
-      return searchR?.map((anime) => {
-        return <div className='animec'><Link to={`/anime/${anime.mal_id}`} key={anime.mal_id}>
-                  <img src={anime.images.jpg.large_image_url} alt="" />
-                  <figcaption className='fig'>{anime.title}</figcaption>
-              </Link>
-              </div>
-      })
-    }
+    return renderAnimeList(!isSearch && render === 'upcoming' ? upanime : searchR);
   }
-  
+
 
 
 
@@ -83,6 +48,13 @@ const [render, setRender] = React.useState('popular')
 const {handleC, handleS, search, upcomingA, airA} = useGlobalContext()
 
 const switchR = () => {
+    if(loading){
+      return <div className='borderA'><p className='statusMsg'>Loading anime...</p></div>
+    }
+    if(error){
+      return <div className='borderA'><p className='statusMsg'>{error}</p></div>
+    }
+
     switch(render){
       case 'popular':
         return <div className='borderA'><div className="popAnime">{tempC()}</div></div>
